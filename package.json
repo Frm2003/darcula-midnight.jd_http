@@ -1,13 +1,23 @@
 {
-    "name": "darcule-midnight.jd_http",
-    "version": "1.0.0",
+    "name": "@darcula-midnight.jd/http",
+    "version": "0.0.1",
     "description": "",
-    "main": "index.js",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
     "scripts": {
         "dev": "tsc --watch",
         "format": "prettier --write ./",
         "prebuild": "rm -rf ./dist",
-        "build": "tsc && npm pack"
+        "build": "tsc && npm pack && mv ./darcula-midnight.jd-http-0.0.1.tgz ../sample-darcula/"
     },
     "keywords": [],
     "author": "",
@@ -18,7 +28,7 @@
         "prettier": "^3.9.10",
         "typescript": "^7.0.2"
     },
-    "dependencies": {
+    "peerDependencies": {
         "@darcula-midnight.jd/core": "file:darcula-midnight.jd-core-0.0.1.tgz"
     }
 }

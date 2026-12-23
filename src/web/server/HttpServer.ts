@@ -1,7 +1,7 @@
 import { createServer, Server } from "http";
 import { ClassLoader, Component } from "@darcula-midnight.jd/core";
 
-import Router from "../router/Router.js";
+import RequestHandler from "./RequestHandler.js";
 
 ClassLoader.add(import.meta.url);
 
@@ -9,8 +9,10 @@ ClassLoader.add(import.meta.url);
 export default class HttpServer {
     private server: Server;
 
-    constructor(private readonly router: Router) {
-        this.server = createServer();
+    constructor(private readonly requestHandler: RequestHandler) {
+        this.server = createServer((req, res) => {
+            
+        });
     }
 
     public async start(): Promise<void> {

@@ -1,10 +1,10 @@
 import { DefaultClass } from "@darcula-midnight.jd/core";
 
 export enum HttpMethod {
-    DELETE,
-    GET,
-    POST,
-    PUT,
+    DELETE = "DELETE",
+    GET = "GET",
+    POST = "POST",
+    PUT = "PUT",
 }
 
 export type RouteDefinition = {
@@ -13,17 +13,11 @@ export type RouteDefinition = {
     target: RouteTarget;
 };
 
-export type RouteMatch =
-    | {
-          message: "Match";
-          target: RouteTarget;
-      }
-    | {
-          message: "Not Found.";
-      }
-    | {
-          message: "Method Not Allowed";
-      };
+export type RouteMatch = {
+    message?: string;
+    target?: RouteTarget;
+    statusCode?: number;
+};
 
 export type RouteOptions = {
     httpMethod: HttpMethod;
@@ -31,6 +25,7 @@ export type RouteOptions = {
 };
 
 export type RouteTarget = {
-    method: string | symbol;
     clazz: DefaultClass;
+    method: string | symbol;
+    statusCode?: number;
 };

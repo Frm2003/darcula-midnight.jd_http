@@ -21,7 +21,7 @@ export default class Module implements DarculaModule {
 
         const routes = Discovery.routes(definitions);
 
-        const router = this.context.get<Router>(Router);
+        const router = this.context.get(Router);
         router.registerAll(routes);
     }
 }

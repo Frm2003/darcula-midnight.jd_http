@@ -17,6 +17,6 @@ export default function Path(
             Reflect.getOwnMetadata("METHOD_SCHEME", target) ?? {};
 
         methodScheme[propertyKey] = value;
-        Reflect.defineMetadata("METHOD_SCHEME", value, target);
+        Reflect.defineMetadata("METHOD_SCHEME", methodScheme, target);
     };
 }
