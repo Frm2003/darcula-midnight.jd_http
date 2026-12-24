@@ -1,32 +1,31 @@
-import { IncomingMessage, ServerResponse } from "node:http";
-import { ApplicationContext, Component } from "@darcula-midnight.jd/core";
-
-import { HttpMethod } from "../types/index.js";
+import { ClassLoader, Component } from "@darcula-midnight.jd/core";
 
 import Router from "../router/Router.js";
+import { HttpMethod } from "../types/index.js";
+
+ClassLoader.add(import.meta.url);
 
 @Component
 export default class RequestHandler {
-    private readonly router: Router;
+    constructor(private readonly router: Router) {}
 
-    constructor(private readonly context: ApplicationContext) {
-        this.router = this.context.get(Router);
+    public async resolve({ method, url }: { method?: string; url?: string }): Promise<{
+        body: any;
+        contentType: string;
+        status: number;
+    }> {
+        const validHttpMethod = Object.values(HttpMethod)
+            .filter((httpMethod) => httpMethod == method)
+            .find(Boolean);
+
+        const handler = this.router.match(validHttpMethod, url);
+
+        const { body, contentType, status } = await handler();
+
+        return {
+            body,
+            contentType,
+            status,
+        };
     }
-
-    public resolve(req: IncomingMessage): {
-        headers: Record<string, string>;
-        result: string;
-        statusCode: number;
-    } {
-        const method = Object.values(HttpMethod).find((method) => method === req.method);
-
-        const { target, message, statusCode } = this.router.match(method, req.url);
-
-        
-    return {
-            headers: {},
-            result: "",
-            statusCode: statusCode || 200,
-        }
-    }
-} 
+}

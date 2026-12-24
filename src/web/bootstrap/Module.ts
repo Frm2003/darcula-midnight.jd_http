@@ -8,6 +8,7 @@ import {
 
 import Discovery from "../router/Discovery.js";
 import Router from "../router/Router.js";
+import HttpServer from "../server/HttpServer.js";
 
 ClassLoader.add(import.meta.url);
 
@@ -23,5 +24,8 @@ export default class Module implements DarculaModule {
 
         const router = this.context.get(Router);
         router.registerAll(routes);
+
+        const httpServer = this.context.get(HttpServer);
+        httpServer.start();
     }
 }

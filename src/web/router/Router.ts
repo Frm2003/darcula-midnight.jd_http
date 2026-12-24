@@ -1,6 +1,14 @@
-import { ClassLoader, Component } from "@darcula-midnight.jd/core";
+import { ApplicationContext, ClassLoader, Component } from "@darcula-midnight.jd/core";
 
-import { HttpMethod, RouteDefinition, RouteMatch, RouteTarget } from "../types/index.js";
+import {
+    Handler,
+    HttpMethod,
+    Instance,
+    RouteDefinition,
+    RouteTarget,
+} from "../types/index.js";
+
+import { HttpException } from "../server/HttpException.js";
 
 ClassLoader.add(import.meta.url);
 
@@ -20,8 +28,10 @@ class RouteNode {
 export default class Router {
     private root = new Map<string, RouteNode>();
 
-    public match(method?: HttpMethod, path: string = ""): RouteMatch {
-        if (!method) return { message: "Http Method Invalid." };
+    constructor(private readonly context: ApplicationContext) {}
+
+    public match(method?: HttpMethod, path: string = ""): Handler {
+        if (!method) throw new HttpException(405, "Method Not Allowed.");
 
         const segments = this.normalize(path);
 
@@ -31,16 +41,16 @@ export default class Router {
         for (const segment of segments) {
             let node = currentLevel.get(segment);
 
-            if (!node) return { message: "Not Found.", statusCode: 404 };
+            if (!node) throw new HttpException(404, "Not Found.");
 
             currentNode = node;
         }
 
         const target = currentNode!.handlers.get(method);
+        
+        if (!target) throw new HttpException(405, "Method Not Allowed.");
 
-        if (!target) return { message: "Method Not Allowed", statusCode: 405 };
-
-        return { target };
+        return this.context.get<Instance>(target.clazz)[target.method];
     }
 
     public registerAll(routes: RouteDefinition[]): void {
